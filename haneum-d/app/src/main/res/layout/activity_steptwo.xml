@@ -8,6 +8,7 @@
     android:gravity="center_horizontal">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/inner"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
 
@@ -25,64 +26,70 @@
                 android:id="@+id/index_number"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="60dp"
                 android:layout_marginStart="30dp"
-                android:text="1/10"
-                android:textColor="#00B2DB"
-                android:textStyle="bold"
-                android:background="@drawable/tag_rec"
+                android:layout_marginTop="60dp"
+                android:background="@drawable/draw_tag_rec"
                 android:paddingStart="20dp"
-                android:paddingEnd="20dp"
                 android:paddingTop="10dp"
-                android:paddingBottom="10dp" />
+                android:paddingEnd="20dp"
+                android:paddingBottom="10dp"
+                android:text="1/10"
+                android:textColor="#52CED6"
+                android:textStyle="bold"  />
 
             <TextView
+                android:id="@+id/step2_t"
                 android:layout_marginTop="5dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="35dp"
+                android:layout_marginStart="40dp"
                 android:textSize="13dp"
                 android:text="아래의 질문과 답변을 듣고,\n답변을 따라 읽어보세요." />
 
         </LinearLayout>
-        <LinearLayout
-            android:layout_marginTop="20dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="30dp"
-            android:layout_marginEnd="30dp"
-            android:padding ="10dp"
-            android:background="@drawable/rec_default"
-            android:gravity="center"
-            android:orientation="horizontal">
-            <ImageView
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="0.1"
-                android:src="@drawable/cha5" />
-            <TextView
-                android:id="@+id/sentence_q"
-                android:layout_width="0dp"
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="0.9"
-                android:padding="10dp"
-                android:text="안녕하세요. 어디가 아프신가요?"
-                android:breakStrategy="balanced"
-                android:textStyle="bold"
-                android:textSize="17dp" />
+                android:layout_marginStart="35dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginEnd="35dp"
+                android:background="@drawable/draw_qa_rec"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:elevation="2dp"
+                android:padding="10dp">
+
+                <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="0.1"
+                    android:src="@drawable/cha5" />
+
+                <TextView
+                    android:id="@+id/sentence_q"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0.9"
+                    android:breakStrategy="balanced"
+                    android:padding="10dp"
+                    android:text="안녕하세요. 어디가 아프신가요?"
+                    android:textSize="17dp"
+                    android:textStyle="bold" />
 
 
-        </LinearLayout>
+            </LinearLayout>
 
-        <LinearLayout
+            <LinearLayout
             android:layout_marginTop="20dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="30dp"
-            android:layout_marginEnd="30dp"
+            android:layout_marginStart="35dp"
+            android:layout_marginEnd="35dp"
             android:padding="10dp"
-            android:background="@drawable/rec_default"
+            android:background="@drawable/draw_qa_rec"
             android:gravity="center"
+            android:elevation="2dp"
             android:orientation="horizontal">
             <ImageView
                 android:layout_width="0dp"
@@ -113,7 +120,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="200dp"
+                android:layout_marginBottom="100dp"
                 android:gravity="center_horizontal"
                 android:orientation="horizontal"
                 app:layout_constraintBottom_toBottomOf="parent">
@@ -121,11 +128,11 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="40dp"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/record_t"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="녹음하기"
@@ -153,35 +160,17 @@
 
                             />
                     </FrameLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="40dp"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="들어보기"
-                        android:textSize="15dp"
-                        android:textStyle="bold" />
 
 
-                    <ImageView
-                        android:id="@+id/record_play"
-                        android:layout_width="70dp"
-                        android:layout_height="70dp"
-                        android:layout_marginTop="3dp"
-                        android:src="@drawable/record_play" />
 
                 </LinearLayout>
             </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
+    <include
+        android:id="@+id/loading_sheet"
+        layout="@layout/layout_loading_sheet"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"/>
     <include
         android:id="@+id/result_sheet"
         layout="@layout/layout_result_sheet"

@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
@@ -33,6 +34,8 @@ import android.widget.Toast;
 
 import androidx.annotation.Dimension;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.app.ActivityCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -52,15 +55,17 @@ import java.util.Random;
 public class StepOneActivity extends AppCompatActivity implements View.OnClickListener {
 
 
-    BottomSheetBehavior behavior;
+    BottomSheetBehavior behavior, l_behavior;
     Button b_restart, b_next, l_restart, l_next;
     ImageView record_start, record_stop, audio_start, record_play;
     ImageView word_img;
     LinearLayout result_sheet;
     TextView index_number, sentence;
-    TextView sheet_text;
+    TextView sheet_text, sheet_text_score, sheet_text_j;
+    String language;
+    TextView step1_t, record_t;
 
-
+    TextView wait, loading;
     ArrayList<StepOneTwo_Class> situation_content;
     ArrayList<Result_Class> resultList;
     Result_Class result_temp;
@@ -113,6 +118,29 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
         getSituation = getIntent().getStringExtra("situation");
         getChapter = getIntent().getStringExtra("chapter");
 
+        Resources resource = getResources();
+
+        int status_bar_id = 0;
+        int navigation_bar_id = 0;
+
+        status_bar_id = resource.getIdentifier("status_bar_height", "dimen", "android");
+        navigation_bar_id = resource.getIdentifier("navigation_bar_height", "dimen", "android");
+
+
+        ConstraintLayout inner = findViewById(R.id.inner);
+        inner.setPadding(0,
+                resource.getDimensionPixelSize(status_bar_id),
+                0,
+                resource.getDimensionPixelSize(navigation_bar_id));
+
+        LanguageSet languageSet = new LanguageSet();
+        language = languageSet.getLanguage(this);
+
+        step1_t = findViewById(R.id.step1_t);
+        record_t = findViewById(R.id.record_t);
+        step1_t.setText(languageSet.getStringLocal(this, R.string.step1_t, language));
+        record_t.setText(languageSet.getStringLocal(this, R.string.record, language));
+
         resultList = new ArrayList<>();
         result_temp = new Result_Class();
 
@@ -127,7 +155,7 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
         record_start.setOnClickListener(this);
         record_stop.setOnClickListener(this);
 
-        record_play = findViewById(R.id.record_play);
+        // record_play = findViewById(R.id.record_play);
 
         audio_start = findViewById(R.id.audio_start);
         audio_start.setOnClickListener(this);
@@ -146,15 +174,14 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
         while (cursor.moveToNext()){
             situation_content.add(new StepOneTwo_Class(cursor.getString(3), cursor.getString(4), cursor.getString(5),
                     cursor.getString(6), filepath + cursor.getString(7)));
-            Log.d("오류위치", "herererere");
         }
 
         // 대학생활, K-문화, K-음식, 지역관광, 취업면접, 병원가기 : chapter1 ~ 4
 
         size = situation_content.size();
         item = situation_content.get(page);
-        sentence.setText(item.getSentenceA());
 
+        sentence.setText(item.getSentenceA());
         index_number.setText(Integer.toString(page + 1) + "/" + situation_content.size());
 
         word_img = findViewById(R.id.word_img);
@@ -164,6 +191,7 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
             word_img.setImageResource(R.drawable.a0);
         }
         */
+
         Random rand = new Random();
         int ran = rand.nextInt(5);
 
@@ -179,68 +207,67 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
             word_img.setImageResource(R.drawable.cha6);
         }
 
-        /* Bottom Sheet */
-        View bottomSheet = findViewById(R.id.result_sheet);
+        /* Result Bottom Sheet */
+        LinearLayout bottomSheet = findViewById(R.id.result_sheet);
         behavior = BottomSheetBehavior.from(bottomSheet);
         behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
 
         result_sheet = bottomSheet.findViewById(R.id.result_sheet);
+        //result_sheet.setVisibility(View.VISIBLE);
 
         sheet_text = bottomSheet.findViewById(R.id.sheet_text);
-        t_loading = bottomSheet.findViewById(R.id.t_loading);
-        f_loading = bottomSheet.findViewById(R.id.f_loading);
+        sheet_text_score = bottomSheet.findViewById(R.id.sheet_text_score);
+        sheet_text_j = bottomSheet.findViewById(R.id.sheet_text_j);
+
+        record_play = bottomSheet.findViewById(R.id.record_play);
+        record_play.setOnClickListener(this);
+//        t_loading = bottomSheet.findViewById(R.id.t_loading);
+//        f_loading = bottomSheet.findViewById(R.id.f_loading);
 
         b_restart = bottomSheet.findViewById(R.id.b_restart);
         b_restart.setOnClickListener(this);
+        b_restart.setText(languageSet.getStringLocal(this, R.string.tryagain, language));
         b_next = bottomSheet.findViewById(R.id.b_next);
         b_next.setOnClickListener(this);
+        b_next.setText(languageSet.getStringLocal(this, R.string.next, language));
 
-        l_restart = bottomSheet.findViewById(R.id.l_restart);
-        l_restart.setOnClickListener(this);
-        l_next = bottomSheet.findViewById(R.id.l_next);
-        l_next.setOnClickListener(this);
+//        l_restart = bottomSheet.findViewById(R.id.l_restart);
+//        l_restart.setOnClickListener(this);
+//        l_next = bottomSheet.findViewById(R.id.l_next);
+//        l_next.setOnClickListener(this);
 
+        LinearLayout loadingSheet = findViewById(R.id.loading_sheet);
+        l_behavior = BottomSheetBehavior.from(loadingSheet);
+        l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+
+        loading = loadingSheet.findViewById(R.id.loading);
+        wait = loadingSheet.findViewById(R.id.wait);
+
+        loading.setText(languageSet.getStringLocal(this, R.string.loading, language));
+        wait.setText(languageSet.getStringLocal(this, R.string.wait, language));
 
     }
 
     @Override
     public void onClick(View v) {
+        LanguageSet languageSet = new LanguageSet();
+        language = languageSet.getLanguage(this);
 
         if (v == audio_start) {
             if (lock == 0) {
                 playAssetSound(context, item.getAudiofile());
-
-                /*
-                    BottomSheetDialog bottmsheet = new BottomSheetDialog(this);
-                    bottmsheet.setContentView(R.layout.layout_result_sheet);
-                    bottmsheet.show();
-                */
-                /*
-                new ResultBottomSheet(behavior, activity);
-
-                Handler handler = new Handler();
-                handler.postDelayed(new Runnable() {
-                    public void run() {
-                        behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-                    }
-                }, 2000);
-                */
-
-
             }
         } else if (v == record_start) {
             if (lock == 0) {
                 lock = 1;
 
-                record_play.setOnClickListener(null);
+                // record_play.setOnClickListener(null);
 
                 record_start.setVisibility(View.GONE);
                 record_stop.setVisibility(View.VISIBLE);
 
-
                 Long datetime = System.currentTimeMillis();
                 String time = datetime.toString();
-
 
                 recordFile = item.getRecordfile() + time + ".mp3";
 
@@ -251,14 +278,12 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
                 mediaRecorder.setAudioSamplingRate(16000);
                 mediaRecorder.setOutputFile(recordFile);
 
-
                 try {
                     mediaRecorder.prepare();
                     mediaRecorder.start();
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
-
 
                 //recordFile = item.getRecordfile() + time + ".wav";
                 /* .wav 로 녹음하기
@@ -296,20 +321,25 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
                 audioRecord.release();
                 audioRecord = null;
                 */
-                new ResultBottomSheet(behavior, activity);
 
-                sheet_text.setText("☑   녹음 된 문장을 확인 중입니다.");
-                sheet_text.setTextSize(Dimension.SP, 19);
-                result_sheet.setBackgroundColor(Color.parseColor("#D9D9D9"));
+                /* 로딩 바텀시트 */
+                new ResultBottomSheet(l_behavior, activity);
 
-                f_loading.setVisibility(View.GONE);
-                b_next.setVisibility(View.GONE);
-                b_restart.setVisibility(View.GONE);
-                t_loading.setVisibility(View.VISIBLE);
-                t_loading.setText("잠시만 기다려주세요.");
+//                new ResultBottomSheet(behavior, activity);
+//
+//                sheet_text.setText("☑   녹음 된 문장을 확인 중입니다.");
+//                sheet_text.setTextSize(Dimension.SP, 19);
+//                result_sheet.setBackgroundColor(Color.parseColor("#D9D9D9"));
+
+//                f_loading.setVisibility(View.GONE);
+//                b_next.setVisibility(View.GONE);
+//                b_restart.setVisibility(View.GONE);
+//                t_loading.setVisibility(View.VISIBLE);
+//                t_loading.setText("잠시만 기다려주세요.");
 
                 record_start.setVisibility(View.VISIBLE);
                 record_stop.setVisibility(View.GONE);
+                record_start.setOnClickListener(null);
 
                 if (mediaRecorder != null) {
                     mediaRecorder.stop();
@@ -326,64 +356,75 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
                         public void success(Result_Class result) {
 
                             String status = result.getStatus();
-                            Log.d("e_status", status);
 
-                            behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                            /* Loading bottomsheet hidden - behavior 새로 선언해야함 */
+                            l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
 
-                            record_start.setOnClickListener(null);
                             result_temp = result;
 
                             if(status.equals("ok")) {
 
-                                Double p_score = Double.parseDouble(result.getScore());
-                                //int p_score = (int)Math.floor(Double.parseDouble(result.getScore()));
+                                //Double p_score = Double.parseDouble(result.getScore());
+                                int p_score = (int)Math.floor(Double.parseDouble(result.getScore()));
 
-
-                                if (p_score >= 55) {
+                                if (p_score >= 50) {
                                     new ResultBottomSheet(behavior, activity);
+                                    sheet_text.setText(languageSet.getStringLocal(activity, R.string.score1, language));
+                                    result_sheet.setBackgroundColor(Color.parseColor("#52CED6"));
+                                    // sheet_text_score.setTextColor(Color.parseColor("#52CED6"));
+                                    b_restart.setTextColor(Color.parseColor("#52CED6"));
+                                    b_next.setTextColor(Color.parseColor("#52CED6"));
+                                    // sheet_text_j.setTextColor(Color.parseColor("#52CED6"));
+//                                    f_loading.setVisibility(View.VISIBLE);
+//                                    b_next.setVisibility(View.VISIBLE); // 다음 문제로 넘어가기
+//                                    b_restart.setVisibility(View.GONE);
 
-                                    sheet_text.setText("☑   훌륭해요 !");
-                                    result_sheet.setBackgroundColor(Color.rgb(82, 206, 214));
+//                                    l_restart.setVisibility(View.VISIBLE); // 다시 시도하기
+//                                    l_next.setVisibility(View.GONE);
 
-                                    f_loading.setVisibility(View.VISIBLE);
-                                    b_next.setVisibility(View.VISIBLE); // 다음 문제로 넘어가기
-                                    b_restart.setVisibility(View.GONE);
-
-                                    l_restart.setVisibility(View.VISIBLE); // 다시 시도하기
-                                    l_next.setVisibility(View.GONE);
-
-                                } else if (p_score < 55 && p_score >= 40) {
+                                } else if (p_score < 50 && p_score >= 40) {
                                     new ResultBottomSheet(behavior, activity);
-                                    sheet_text.setText("☑   다시 시도해볼까요?");
-                                    result_sheet.setBackgroundColor(Color.rgb(255, 187, 40));
-                                    f_loading.setVisibility(View.VISIBLE);
-                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
-                                    b_restart.setVisibility(View.VISIBLE);
-                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
-                                    l_next.setVisibility(View.VISIBLE);
+                                    sheet_text.setText(languageSet.getStringLocal(activity, R.string.score2, language));
+                                    result_sheet.setBackgroundColor(Color.parseColor("#FFBB28"));
+                                    //sheet_text_score.setTextColor(Color.parseColor("#FFBB28"));
+                                    b_restart.setTextColor(Color.parseColor("#FFBB28"));
+                                    b_next.setTextColor(Color.parseColor("#FFBB28"));
+                                    //sheet_text_j.setTextColor(Color.parseColor("#FFBB28"));
+//                                    f_loading.setVisibility(View.VISIBLE);
+//                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
+//                                    b_restart.setVisibility(View.VISIBLE);
+//                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
+//                                    l_next.setVisibility(View.VISIBLE);
 
                                 } else if (p_score < 40) {
                                     new ResultBottomSheet(behavior, activity);
-                                    sheet_text.setText("☑   아쉬워요!");
-                                    result_sheet.setBackgroundColor(Color.rgb(245, 95, 95));
-                                    f_loading.setVisibility(View.VISIBLE);
-                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
-                                    b_restart.setVisibility(View.VISIBLE);
-                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
-                                    l_next.setVisibility(View.VISIBLE);
+                                    sheet_text.setText(languageSet.getStringLocal(activity, R.string.score3, language));
+                                    result_sheet.setBackgroundColor(Color.parseColor("#F55F5F"));
+                                    //sheet_text_score.setTextColor(Color.parseColor("#F55F5F"));
+                                    b_restart.setTextColor(Color.parseColor("#F55F5F"));
+                                    b_next.setTextColor(Color.parseColor("#F55F5F"));
+                                    //sheet_text_j.setTextColor(Color.parseColor("#F55F5F"));
+//                                    f_loading.setVisibility(View.VISIBLE);
+//                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
+//                                    b_restart.setVisibility(View.VISIBLE);
+//                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
+//                                    l_next.setVisibility(View.VISIBLE);
 
                                 }
+
+                                sheet_text_score.setText(Integer.toString(p_score));
+
                             }else if(status.equals("error")){
-                                Toast.makeText(context, "다시 시도해주세요.", Toast.LENGTH_SHORT).show();
+                                l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                                Toast.makeText(context, languageSet.getStringLocal(activity, R.string.tryagain, language), Toast.LENGTH_SHORT).show();
                             }
                         }
 
                         @Override
                         public void failure(Throwable t) {
                             // connect error
-                            behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-                            Toast.makeText(context, "다시 시도해주세요.", Toast.LENGTH_SHORT).show();
-                            Log.d("error", "result_interface error");
+                            l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                            Toast.makeText(context, languageSet.getStringLocal(activity, R.string.tryagain, language), Toast.LENGTH_SHORT).show();
                         }
 
                     });
@@ -391,11 +432,10 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
                 }
 
                 lock = 0;
-                record_play.setOnClickListener(this);
+                // record_play.setOnClickListener(this);
 
             }
         } else if (v == record_play) {
-
             if (lock == 0) {
 
                 MediaPlayer mediaPlayer;
@@ -416,7 +456,7 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
 
 
             }
-        } else if (v == b_next || v == l_next) {
+        } else if (v == b_next) {
 
             record_start.setOnClickListener(this);
 
@@ -466,11 +506,11 @@ public class StepOneActivity extends AppCompatActivity implements View.OnClickLi
 
             }
 
-        } else if (v == b_restart || v == l_restart) {
+        } else if (v == b_restart) {
 
             record_start.setOnClickListener(this);
             behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-            record_play.setOnClickListener(null);
+            // record_play.setOnClickListener(null);
 
         }
 

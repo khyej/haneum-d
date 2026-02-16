@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
@@ -18,11 +19,13 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Dimension;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
@@ -39,7 +42,7 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
     LinearLayout result_sheet;
     LinearLayout result_add;
     TextView index_number, sentence, sentence_q;
-    TextView sheet_text;
+    TextView sheet_text, sheet_text_score;
     View temp;
 
     ArrayList<StepOneTwo_Class> situation_content;
@@ -50,12 +53,15 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
     String getSituation, getChapter;
     String recordFile;
 
-
+    ScrollView result_scroll;
     Activity activity;
-    BottomSheetBehavior behavior;
+    BottomSheetBehavior behavior, l_behavior;
     Context context;
     MediaRecorder mediaRecorder;
 
+    TextView record_t, step3_t;
+    String language;
+    TextView loading, wait;
 
     int size = 0;
     int page = 0;
@@ -73,6 +79,32 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
 
         getSituation = getIntent().getStringExtra("situation");
         getChapter = getIntent().getStringExtra("chapter");
+
+        LanguageSet languageSet = new LanguageSet();
+        language = languageSet.getLanguage(this);
+
+
+        Resources resource = getResources();
+
+        int status_bar_id = 0;
+        int navigation_bar_id = 0;
+
+        status_bar_id = resource.getIdentifier("status_bar_height", "dimen", "android");
+        navigation_bar_id = resource.getIdentifier("navigation_bar_height", "dimen", "android");
+
+
+        ConstraintLayout inner = findViewById(R.id.inner);
+        inner.setPadding(0,
+                resource.getDimensionPixelSize(status_bar_id),
+                0,
+                resource.getDimensionPixelSize(navigation_bar_id));
+
+        step3_t = findViewById(R.id.step3_t);
+        record_t = findViewById(R.id.record_t);
+
+        step3_t.setText(languageSet.getStringLocal(this, R.string.step3_t, language));
+        record_t.setText(languageSet.getStringLocal(this, R.string.record, language));
+
         resultList = new ArrayList<>();
         result_temp = new Result_Class();
 
@@ -88,16 +120,15 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
         record_start.setOnClickListener(this);
         record_stop.setOnClickListener(this);
 
-        record_play = findViewById(R.id.record_play);
-
+        // record_play = findViewById(R.id.record_play);
 
         audio_start = findViewById(R.id.audio_start);
         audio_start.setOnClickListener(this);
 
+
         filepath = getCacheDir().getAbsolutePath();
 
-
-        result_add = findViewById(R.id.result_add); // scroll View
+        // result_add = findViewById(R.id.result_add); // scroll View
 
         situation_content = new ArrayList<>();
 
@@ -108,20 +139,15 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
 
         Cursor cursor = db.rawQuery("SELECT * FROM contents WHERE topic = ? AND chapter = ? AND step_num = ?",new String [] {getSituation,getChapter,"3"});
         while (cursor.moveToNext()){
-
             situation_content.add(new StepOneTwo_Class(cursor.getString(3), cursor.getString(4), cursor.getString(5),
                     cursor.getString(6), filepath + cursor.getString(7), cursor.getString(8), cursor.getString(10)));
-
         }
 
         size = situation_content.size();
-
         item = situation_content.get(page);
-
 
         sentence.setText(item.getSentenceA());
         sentence_q.setText(item.getSentenceQ());
-
         index_number.setText(Integer.toString(page+1) + "/" + situation_content.size());
 
         /* Bottom Sheet */
@@ -130,26 +156,48 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
         behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
 
         result_sheet = bottomSheet.findViewById(R.id.result_sheet);
+        result_sheet.setVisibility(View.VISIBLE);
 
         sheet_text = bottomSheet.findViewById(R.id.sheet_text);
+        sheet_text_score = bottomSheet.findViewById(R.id.sheet_text_score);
 
-        t_loading = findViewById(R.id.t_loading);
-        f_loading = findViewById(R.id.f_loading);
+        record_play = bottomSheet.findViewById(R.id.record_play);
+        record_play.setOnClickListener(this);
+
+        result_scroll = bottomSheet.findViewById(R.id.result_scroll);
+        result_scroll.setVisibility(View.VISIBLE);
+
+        result_add = bottomSheet.findViewById(R.id.result_add);
+//        t_loading = findViewById(R.id.t_loading);
+//        f_loading = findViewById(R.id.f_loading);
 
         b_restart = bottomSheet.findViewById(R.id.b_restart);
         b_restart.setOnClickListener(this);
+        b_restart.setText(languageSet.getStringLocal(this, R.string.tryagain, language));
         b_next = bottomSheet.findViewById(R.id.b_next);
         b_next.setOnClickListener(this);
+        b_next.setText(languageSet.getStringLocal(this, R.string.next, language));
 
-        l_restart = bottomSheet.findViewById(R.id.l_restart);
-        l_restart.setOnClickListener(this);
-        l_next = bottomSheet.findViewById(R.id.l_next);
-        l_next.setOnClickListener(this);
+//        l_restart = bottomSheet.findViewById(R.id.l_restart);
+//        l_restart.setOnClickListener(this);
+//        l_next = bottomSheet.findViewById(R.id.l_next);
+//        l_next.setOnClickListener(this);
+        LinearLayout loadingSheet = findViewById(R.id.loading_sheet);
+        l_behavior = BottomSheetBehavior.from(loadingSheet);
+        l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+
+        loading = loadingSheet.findViewById(R.id.loading);
+        wait = loadingSheet.findViewById(R.id.wait);
+
+        loading.setText(languageSet.getStringLocal(this, R.string.loading, language));
+        wait.setText(languageSet.getStringLocal(this, R.string.wait, language));
 
     }
 
     @Override
     public void onClick(View v){
+        LanguageSet languageSet = new LanguageSet();
+        language = languageSet.getLanguage(this);
 
         if(v == audio_start){
             if(lock == 0) {
@@ -159,13 +207,14 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
             if(lock == 0){
                 lock = 1;
 
-                record_play.setOnClickListener(null);
+                // record_play.setOnClickListener(null);
 
                 record_start.setVisibility(View.GONE);
                 record_stop.setVisibility(View.VISIBLE);
 
                 Long datetime = System.currentTimeMillis();
                 String time = datetime.toString();
+
                 recordFile = item.getRecordfile() + time + ".mp3";
 
                 mediaRecorder = new MediaRecorder();
@@ -184,21 +233,25 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
 
             }
         }else if ( v == record_stop){
+
             if(lock == 1){
 
-                new ResultBottomSheet(behavior, activity);
-                sheet_text.setText("☑   녹음 된 문장을 확인 중입니다.");
-                sheet_text.setTextSize(Dimension.SP, 19);
-                result_sheet.setBackgroundColor(Color.parseColor("#D9D9D9"));
+//                new ResultBottomSheet(behavior, activity);
+//                sheet_text.setText("☑   녹음 된 문장을 확인 중입니다.");
+//                sheet_text.setTextSize(Dimension.SP, 19);
+//                result_sheet.setBackgroundColor(Color.parseColor("#D9D9D9"));
+//
+//                f_loading.setVisibility(View.GONE);
+//                b_next.setVisibility(View.GONE);
+//                b_restart.setVisibility(View.GONE);
+//                t_loading.setVisibility(View.VISIBLE);
+//                t_loading.setText("잠시만 기다려주세요.");
+                new ResultBottomSheet(l_behavior, activity);
 
-                f_loading.setVisibility(View.GONE);
-                b_next.setVisibility(View.GONE);
-                b_restart.setVisibility(View.GONE);
-                t_loading.setVisibility(View.VISIBLE);
-                t_loading.setText("잠시만 기다려주세요.");
-
+                result_scroll.setVisibility(View.VISIBLE);
                 record_start.setVisibility(View.VISIBLE);
                 record_stop.setVisibility(View.GONE);
+                record_start.setOnClickListener(null);
 
                 if(mediaRecorder != null){
                     mediaRecorder.stop();
@@ -214,11 +267,13 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
                         @Override
                         public void success(Result_Class result) {
                             String status = result.getStatus();
-                            Log.d("e_status", status);
 
-                            behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-                            record_start.setOnClickListener(null);
+                            // behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                            // record_start.setOnClickListener(null);
+                            l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+
                             result_temp = result;
+
                             if(status.equals("ok")) {
                                 if (result_temp.getKeyword().equals("in")) {
                                     for (int i = 0; i < result_temp.getWordsScore_size(); i++) {
@@ -226,15 +281,33 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
                                         LayoutInflater layoutInflater = LayoutInflater.from(context);
                                         temp = layoutInflater.inflate(R.layout.layout_three_score, null, false);
 
-
                                         TextView score = temp.findViewById(R.id.score);
                                         TextView type = temp.findViewById(R.id.type);
 
                                         int sss = (int) Math.floor(result_temp.getWordsScore(i).getScore());
                                         String ttt = result_temp.getWordsScore(i).getType();
 
+                                        if(ttt.equals("None")){
+                                            type.setText(languageSet.getStringLocal(activity, R.string.none, language));
+                                        }else if(ttt.equals("Omission")){
+                                            type.setText(languageSet.getStringLocal(activity, R.string.omis, language));
+                                        }else if(ttt.equals("Insertion")){
+                                            type.setText(languageSet.getStringLocal(activity, R.string.inser, language));
+                                        }else if(ttt.equals("Mispronunciation")){
+                                            type.setText(languageSet.getStringLocal(activity, R.string.misp, language));
+                                        }else if(ttt.equals("UnexpectiedBraak") || type.equals("Unexpectied Braak") ){
+                                            type.setText(languageSet.getStringLocal(activity, R.string.Unex, language));
+
+                                        }else if(ttt.equals("MissingBreak") || type.equals("Missing Break") ){
+                                            type.setText(languageSet.getStringLocal(activity, R.string.Miss, language));
+
+                                        }else if(ttt.equals("Monotone")){
+                                            type.setText(languageSet.getStringLocal(activity, R.string.mono, language));
+
+                                        }
+
                                         score.setText(Integer.toString(sss));
-                                        type.setText(ttt);
+
 
                                         TextView word = temp.findViewById(R.id.word);
                                         String www = result_temp.getWordsScore(i).getWord();
@@ -242,71 +315,88 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
 
                                         result_add.addView(temp);
                                     }
+                                }else{
+                                    result_scroll.setVisibility(View.GONE);
                                 }
 
                                 String keyword = result.getKeyword();
 
                                 int p_score = (int) Math.floor(result.getTotal_score().getPron_score());
+
                                 if (p_score >= 70 && keyword.equals("in")) {
                                     new ResultBottomSheet(behavior, activity);
-                                    sheet_text.setText("☑   훌륭해요 !");
-                                    result_sheet.setBackgroundColor(Color.rgb(82, 206, 214));
-
-                                    f_loading.setVisibility(View.VISIBLE);
-                                    b_next.setVisibility(View.VISIBLE); // 다음 문제로 넘어가기
-                                    b_restart.setVisibility(View.GONE);
-
-                                    l_restart.setVisibility(View.VISIBLE); // 다시 시도하기
-                                    l_next.setVisibility(View.GONE);
+                                    sheet_text.setText(languageSet.getStringLocal(activity, R.string.score1, language));
+                                    result_sheet.setBackgroundColor(Color.parseColor("#52CED6"));
+                                    b_restart.setTextColor(Color.parseColor("#52CED6"));
+                                    b_next.setTextColor(Color.parseColor("#52CED6"));
+//
+//                                    f_loading.setVisibility(View.VISIBLE);
+//                                    b_next.setVisibility(View.VISIBLE); // 다음 문제로 넘어가기
+//                                    b_restart.setVisibility(View.GONE);
+//
+//                                    l_restart.setVisibility(View.VISIBLE); // 다시 시도하기
+//                                    l_next.setVisibility(View.GONE);
 
 
                                 } else if (p_score < 70 && p_score >= 40 && keyword.equals("in")) {
-                                    sheet_text.setText("☑   다시 시도해볼까요?");
-                                    result_sheet.setBackgroundColor(Color.rgb(255, 187, 40));
-
-                                    f_loading.setVisibility(View.VISIBLE);
-                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
-                                    b_restart.setVisibility(View.VISIBLE);
-                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
-                                    l_next.setVisibility(View.VISIBLE);
                                     new ResultBottomSheet(behavior, activity);
+                                    sheet_text.setText(languageSet.getStringLocal(activity, R.string.score2, language));
+                                    result_sheet.setBackgroundColor(Color.parseColor("#FFBB28"));
+                                    //sheet_text_score.setTextColor(Color.parseColor("#FFBB28"));
+                                    b_restart.setTextColor(Color.parseColor("#FFBB28"));
+                                    b_next.setTextColor(Color.parseColor("#FFBB28"));
+//                                    f_loading.setVisibility(View.VISIBLE);
+//                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
+//                                    b_restart.setVisibility(View.VISIBLE);
+//                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
+//                                    l_next.setVisibility(View.VISIBLE);
+
 
                                 } else if (p_score < 40 || keyword.equals("notin")) {
-                                    sheet_text.setText("☑   아쉬워요!");
-                                    result_sheet.setBackgroundColor(Color.rgb(245, 95, 95));
-
-                                    f_loading.setVisibility(View.VISIBLE);
-                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
-                                    b_restart.setVisibility(View.VISIBLE);
-                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
-                                    l_next.setVisibility(View.VISIBLE);
                                     new ResultBottomSheet(behavior, activity);
+                                    sheet_text.setText(languageSet.getStringLocal(activity, R.string.score3, language));
+                                    result_sheet.setBackgroundColor(Color.parseColor("#F55F5F"));
+                                    //sheet_text_score.setTextColor(Color.parseColor("#F55F5F"));
+                                    b_restart.setTextColor(Color.parseColor("#F55F5F"));
+                                    b_next.setTextColor(Color.parseColor("#F55F5F"));
+//                                    f_loading.setVisibility(View.VISIBLE);
+//                                    b_next.setVisibility(View.GONE); // 다음 문제로 넘어가기
+//                                    b_restart.setVisibility(View.VISIBLE);
+//                                    l_restart.setVisibility(View.GONE); // 다시 시도하기
+//                                    l_next.setVisibility(View.VISIBLE);
+
                                 }
+                                if(keyword.equals("in")){
+                                    sheet_text_score.setText(Integer.toString(p_score));
+                                }else{
+                                    sheet_text_score.setText("Keyword X");
+                                }
+
+
                             }else if(status.equals("error")){
-                                Toast.makeText(context, "다시 시도해주세요.", Toast.LENGTH_SHORT).show();
+                                l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                                Toast.makeText(context, languageSet.getStringLocal(activity, R.string.tryagain, language), Toast.LENGTH_SHORT).show();
                             }
 
                         }
                         @Override
                         public void failure(Throwable t) {
                             // Display error
-                            behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-                            Toast.makeText(context, "다시 시도해주세요.", Toast.LENGTH_SHORT).show();
-                            Log.d("error", "api connect error");
-
+                            l_behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                            Toast.makeText(context, languageSet.getStringLocal(activity, R.string.tryagain, language), Toast.LENGTH_SHORT).show();
                         }
 
                     });
 
                 }
                 lock = 0;
+                record_start.setOnClickListener(this);
                 record_play.setOnClickListener(this);
+                // record_play.setOnClickListener(this);
 
             }
         }else if (v == record_play){
             if(lock == 0) {
-
-                //playAssetSound(context, recordFile);
 
                 MediaPlayer mediaPlayer;
                 mediaPlayer = new MediaPlayer();
@@ -319,7 +409,6 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
                 }
 
                 mediaPlayer.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
-
                     public void onPrepared(MediaPlayer mp) {
                         mediaPlayer.start();
                     }
@@ -327,8 +416,10 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
 
 
             }
-        } else if (v == b_next || v == l_next){
+        } else if (v == b_next){
+
             record_start.setOnClickListener(this);
+
             if ( page < size-1) {
 
                 resultList.add(result_temp);
@@ -342,11 +433,10 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
                 int child = result_add.getChildCount();
                 for(int i = 0; i < child; i++){
                     result_add.removeView(result_add.getChildAt(0));
+                    result_scroll.setVisibility(View.GONE);
                 }
 
                 behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-
-
 
 
             }else if( page == size-1){
@@ -363,14 +453,15 @@ public class StepThreeActivity extends AppCompatActivity implements View.OnClick
                 startActivity(intent);
             }
 
-        }else if (v == b_restart || v == l_restart){
+        }else if (v == b_restart){
             record_start.setOnClickListener(this);
             behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-            record_play.setOnClickListener(null);
+            // record_play.setOnClickListener(null);
 
             int child = result_add.getChildCount();
             for(int i = 0; i < child; i++){
                 result_add.removeView(result_add.getChildAt(0));
+                result_scroll.setVisibility(View.GONE);
             }
 
         }

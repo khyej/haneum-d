@@ -8,6 +8,7 @@
     android:gravity="center_horizontal">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/inner"
         android:layout_width="match_parent"
         android:layout_height="match_parent" >
         <LinearLayout
@@ -22,20 +23,21 @@
                     android:id="@+id/index_number"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="60dp"
                     android:layout_marginStart="30dp"
-                    android:text="1/10"
-                    android:textColor="#00B2DB"
-                    android:textStyle="bold"
-                    android:background="@drawable/tag_rec"
+                    android:layout_marginTop="60dp"
+                    android:background="@drawable/draw_tag_rec"
                     android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
                     android:paddingTop="10dp"
-                    android:paddingBottom="10dp" />
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="10dp"
+                    android:text="1/10"
+                    android:textColor="#52CED6"
+                    android:textStyle="bold" />
 
             </LinearLayout>
 
             <TextView
+                android:id="@+id/step3_t"
                 android:layout_marginTop="10dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -47,14 +49,15 @@
                 android:layout_marginTop="20dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="40dp"
-                android:layout_marginEnd="40dp"
+                android:layout_marginStart="35dp"
+                android:layout_marginEnd="35dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:background="@drawable/rec_default"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:background="@drawable/draw_qa_rec"
                 android:gravity="center"
+                android:elevation="2dp"
                 android:orientation="horizontal">
 
                 <ImageView
@@ -75,7 +78,7 @@
                 <ImageView
                     android:id="@+id/audio_start"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="34dp"
                     android:layout_weight="0.1"
                     android:src="@drawable/audio_start"
                     android:visibility="visible" />
@@ -86,13 +89,14 @@
                 android:layout_marginTop="20dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="40dp"
-                android:layout_marginEnd="40dp"
+                android:layout_marginStart="35dp"
+                android:layout_marginEnd="35dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:background="@drawable/rec_default"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:background="@drawable/draw_qa_rec"
+                android:elevation="2dp"
                 android:gravity="center"
                 android:orientation="horizontal">
                 <ImageView
@@ -115,25 +119,11 @@
 
             </LinearLayout>
 
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_marginTop="10dp"
-                android:layout_marginStart="40dp"
-                android:layout_marginEnd="40dp"
-                android:layout_height="150dp">
-                <LinearLayout
-                    android:id="@+id/result_add"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical">
-
-                </LinearLayout>
-            </ScrollView>
     </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="200dp"
+        android:layout_marginBottom="100dp"
         android:gravity="center_horizontal"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent">
@@ -141,11 +131,11 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="40dp"
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/record_t"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="녹음하기"
@@ -175,34 +165,17 @@
             </FrameLayout>
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="40dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="들어보기"
-                android:textSize="15dp"
-                android:textStyle="bold" />
 
 
-            <ImageView
-                android:id="@+id/record_play"
-                android:layout_width="70dp"
-                android:layout_height="70dp"
-                android:layout_marginTop="3dp"
-                android:src="@drawable/record_play" />
 
-        </LinearLayout>
     </LinearLayout>
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
+    <include
+        android:id="@+id/loading_sheet"
+        layout="@layout/layout_loading_sheet"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"/>
     <include
         android:id="@+id/result_sheet"
         layout="@layout/layout_result_sheet"

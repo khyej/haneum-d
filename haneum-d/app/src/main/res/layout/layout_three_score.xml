@@ -7,14 +7,15 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:elevation="5dp"
         >
         <TextView
             android:id="@+id/word"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="0.3"
-            android:background="@drawable/tag_rec"
+            android:layout_weight="0.45"
+            android:background="@drawable/draw_three_rec"
             android:gravity="center"
             android:textSize="15dp"
             android:padding="10dp"
@@ -24,19 +25,22 @@
             android:id="@+id/score"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:background="@drawable/draw_sheet_btn_rec"
             android:layout_weight="0.2"
             android:gravity="center"
             android:textSize="15dp"
             android:padding="10dp"
             android:textStyle="bold"
-            android:text="90점"/>
+            android:text="90"/>
         <TextView
             android:id="@+id/type"
             android:layout_width="0dp"
+            android:background="@drawable/draw_sheet_btn_rec"
             android:layout_height="wrap_content"
-            android:layout_weight="0.5"
+            android:layout_weight="0.35"
             android:textSize="15dp"
             android:padding="10dp"
+            android:gravity="center"
             android:text="잘했어요!"/>
     </LinearLayout>
 

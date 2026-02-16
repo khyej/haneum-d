@@ -3,6 +3,7 @@ package com.example.haneum_d;
 import android.Manifest;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
@@ -21,6 +22,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -39,7 +41,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     TextView situ1_text, situ2_text, situ3_text, situ4_text, situ5_text, situ6_text;
     DBHelper dbHelper;
     SQLiteDatabase db_write;
-
+    ImageView toolbar_btn;
+    String language;
+    SharedPreferences sharedPreferences;
+    TextView main_t;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         //EdgeToEdge.enable(this);
@@ -59,6 +64,12 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         dbHelper = new DBHelper(this);
         db_write = dbHelper.getWritableDatabase();
 
+        /* 언어 설정 */
+        LanguageSet languageSet = new LanguageSet();
+        language = languageSet.getLanguage(this);
+
+        main_t = findViewById(R.id.main_t);
+        main_t.setText(languageSet.getStringLocal(this, R.string.main_t, language));
 
         /* 권한 요청 */ // Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE,
         ActivityCompat.requestPermissions(this , new String[]{ Manifest.permission.RECORD_AUDIO},0);
@@ -67,32 +78,17 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayShowTitleEnabled((false));
+        toolbar_btn = toolbar.findViewById(R.id.toolbarButton);
+        toolbar_btn.setOnClickListener(this);
 
         Resources resource = getResources();
 
         int status_bar_id = 0;
         int navigation_bar_id = 0;
 
-//        int status_bar_h = 0;
-//        int navigation_bar_h = 0;
-
-
         status_bar_id = resource.getIdentifier("status_bar_height", "dimen", "android");
         navigation_bar_id = resource.getIdentifier("navigation_bar_height", "dimen", "android");
 
-//        if (status_bar_id != 0){
-//            status_bar_h = resource.getDimensionPixelSize(status_bar_id);
-//        }
-//
-//        if(navigation_bar_id !=0){
-//            navigation_bar_h = resource.getDimensionPixelSize(navigation_bar_id);
-//        }
-
-//        LinearLayout inner = findViewById(R.id.inner);
-//        inner.setPadding(0,
-//                status_bar_h,
-//                0,
-//                navigation_bar_h);
 
         LinearLayout inner = findViewById(R.id.inner);
         inner.setPadding(0,
@@ -105,48 +101,54 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         situation1.setOnClickListener(this);
         situation1.setOnTouchListener(this);
 
+        // 대학생활
         situ1_text = situation1.findViewById(R.id.situation_text);
-        situ1_text.setText("대학생활");
+        situ1_text.setText(languageSet.getStringLocal(this, R.string.College, language));
 
         /* ----------------------------------------------------*/
+        // K-문화
         situation2 = findViewById(R.id.situation2);
         situation2.setOnClickListener(this);
         situation2.setOnTouchListener(this);
 
         situ2_text = situation2.findViewById(R.id.situation_text);
-        situ2_text.setText("K-문화");
+        situ2_text.setText(languageSet.getStringLocal(this, R.string.Kculture, language));
 
         /* ----------------------------------------------------*/
+        // K-음식
         situation3 = findViewById(R.id.situation3);
         situation3.setOnClickListener(this);
         situation3.setOnTouchListener(this);
 
         situ3_text = situation3.findViewById(R.id.situation_text);
-        situ3_text.setText("K-음식");
+        situ3_text.setText(languageSet.getStringLocal(this, R.string.Kfood, language));
 
         /* ----------------------------------------------------*/
+        // 지역관광
         situation4 = findViewById(R.id.situation4);
         situation4.setOnClickListener(this);
         situation4.setOnTouchListener(this);
 
         situ4_text = situation4.findViewById(R.id.situation_text);
-        situ4_text.setText("지역관광");
+        situ4_text.setText(languageSet.getStringLocal(this, R.string.localTourism, language));
 
         /* ----------------------------------------------------*/
+        // 취업면접
         situation5 = findViewById(R.id.situation5);
         situation5.setOnClickListener(this);
         situation5.setOnTouchListener(this);
 
         situ5_text = situation5.findViewById(R.id.situation_text);
-        situ5_text.setText("취업면접");
+        situ5_text.setText(languageSet.getStringLocal(this, R.string.jobInterview, language));
 
         /* ----------------------------------------------------*/
+        // 병원가기
         situation6 = findViewById(R.id.situation6);
         situation6.setOnClickListener(this);
         situation6.setOnTouchListener(this);
 
         situ6_text = situation6.findViewById(R.id.situation_text);
-        situ6_text.setText("병원가기");
+        situ6_text.setText(languageSet.getStringLocal(this, R.string.hospital, language));
 
 
     }
@@ -167,13 +169,18 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             situ_string = "취업면접";
         }else if (v == situation6){
             situ_string = "병원가기";
+        }else if ( v == toolbar_btn){
+            Intent intent = new Intent(getApplicationContext(), SettingActivity.class);
+            startActivity(intent);
         }
 
         if(situ_string != null) {
-            Intent intent = new Intent(getApplicationContext(), ChapterActivity.class);
+            Intent intent = new Intent(getApplicationContext(), ChapterActivity_new.class);
             intent.putExtra("situation", situ_string);
             startActivity(intent);
         }
+
+
     }
 
     @Override
